@@ -2,31 +2,46 @@ using UnityEngine;
 
 public class HayMachine : MonoBehaviour
 {
-    public float movementSpeed;
+    public float baseMovementSpeed = 20f; // New: Use this for the starting speed
+    public float speedIncreaseAmount = 5f; // New: Amount to increase speed by on hit
     public float horizontalBoundary = 22;
 
-    public GameObject hayBalePrefab; //Reference to the Hay Bale prefab.
-    public Transform haySpawnpoint; //The point from which the hay will to be shot.
-    public float shootInterval; //The smallest amount of time between shots
-    private float shootTimer; //A timer that to keep track whether the machine can shoot or not
-    public Transform modelParent; // 1
+    public GameObject hayBalePrefab;
+    public Transform haySpawnpoint;
+    public float shootInterval;
+    private float shootTimer;
+    public Transform modelParent;
 
-    // 2
     public GameObject blueModelPrefab;
     public GameObject yellowModelPrefab;
     public GameObject redModelPrefab;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    // NEW: Use this private variable for the speed that actually moves the machine
+    private float currentMovementSpeed;
+
     void Start()
     {
+        // NEW: Initialize current speed
+        currentMovementSpeed = baseMovementSpeed;
         LoadModel();
     }
+
+    // NEW PUBLIC METHOD: Called by Sheep.cs when a sheep is hit by hay
+    public void IncreaseSpeed()
+    {
+        currentMovementSpeed += speedIncreaseAmount;
+        Debug.Log("Hay Machine speed increased to: " + currentMovementSpeed);
+    }
+
+    // ... (LoadModel method remains the same) ...
     private void LoadModel()
     {
         // 1. Destroy the old model
-        Destroy(modelParent.GetChild(0).gameObject);
+        if (modelParent.childCount > 0)
+        {
+            Destroy(modelParent.GetChild(0).gameObject);
+        }
 
-        // Instantiate a placeholder for the new model
         GameObject newModel = null;
 
         // 2. Instantiate the correct model based on GameSettings
@@ -45,37 +60,34 @@ public class HayMachine : MonoBehaviour
                 break;
         }
 
-        // 3. CRUCIAL FIX: Reset the new model's local transform to align with the parent
         if (newModel != null)
         {
-            // Fixes the "up above" issue by setting its position relative to the parent to zero.
             newModel.transform.localPosition = Vector3.zero;
-
-            // Fixes the "pointing down" issue by setting its rotation relative to the parent to zero.
             newModel.transform.localRotation = Quaternion.identity;
         }
     }
-    // Update is called once per frame
+
     void Update()
     {
         UpdateMovement();
         Debug.Log("Current X position: " + transform.position.x);
         UpdateShooting();
-
     }
+
     private void UpdateMovement()
     {
-        float horizontalInput = Input.GetAxisRaw("Horizontal"); // 1
+        float horizontalInput = Input.GetAxisRaw("Horizontal");
 
-        if (horizontalInput < 0 && transform.position.x > -horizontalBoundary) // 1
+        if (horizontalInput < 0 && transform.position.x > -horizontalBoundary)
         {
-            transform.Translate(transform.right * -movementSpeed * Time.deltaTime);
+            transform.Translate(transform.right * -currentMovementSpeed * Time.deltaTime);
         }
-        else if (horizontalInput > 0 && transform.position.x < horizontalBoundary) // 2
+        else if (horizontalInput > 0 && transform.position.x < horizontalBoundary)
         {
-            transform.Translate(transform.right * movementSpeed * Time.deltaTime);
+            transform.Translate(transform.right * currentMovementSpeed * Time.deltaTime);
         }
     }
+
     private void UpdateShooting()
     {
         shootTimer -= Time.deltaTime;
@@ -89,9 +101,6 @@ public class HayMachine : MonoBehaviour
     private void ShootHay()
     {
         SoundManager.Instance.PlayShootClip();
-        Instantiate(hayBalePrefab, haySpawnpoint.position,
-        Quaternion.identity);
+        Instantiate(hayBalePrefab, haySpawnpoint.position, Quaternion.identity);
     }
-
-
 }

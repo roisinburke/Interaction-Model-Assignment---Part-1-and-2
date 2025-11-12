@@ -814,14 +814,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0f201db486996449a9c0862be787a13, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SheepSpawner
+  minimumSpawnDelay: 0.5
+  difficultyIncreaseRate: 0.02
+  baseSheepSpeed: 5
+  speedIncreasePerSecond: 0.5
   canSpawn: 1
   sheepPrefab: {fileID: 8116133195505041946, guid: d54e4d7f663452e4aab2a222675699f6,
     type: 3}
+  timeBetweenSpawns: 4
   sheepSpawnPositions:
   - {fileID: 22998555}
   - {fileID: 1745279843}
   - {fileID: 178416052}
-  timeBetweenSpawns: 2
 --- !u!4 &1250611032
 Transform:
   m_ObjectHideFlags: 0
@@ -1197,7 +1201,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f02787e798e750445a47e48f464c9611, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  movementSpeed: 14
+  baseMovementSpeed: 8
+  speedIncreaseAmount: 5
   horizontalBoundary: 22
   hayBalePrefab: {fileID: 2876044624524578878, guid: a6a6dc15e00b75c458926581c969f8a7,
     type: 3}
@@ -1585,6 +1590,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Hay Machine
+      objectReference: {fileID: 0}
+    - target: {fileID: 6020313712292669828, guid: c91d458c12526534eb19d65378204353,
+        type: 3}
+      propertyPath: m_TagString
+      value: Player
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 7871421659521400377, guid: c91d458c12526534eb19d65378204353, type: 3}

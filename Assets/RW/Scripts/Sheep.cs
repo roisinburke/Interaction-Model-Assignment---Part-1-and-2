@@ -25,17 +25,30 @@ public class Sheep : MonoBehaviour
     {
         transform.Translate(Vector3.forward * runSpeed * Time.deltaTime);
     }
+    // In Sheep.cs
+
     private void HitByHay()
     {
         sheepSpawner.RemoveSheepFromList(gameObject);
-        hitByHay = true; // 1
-        runSpeed = 0; // 2
+        hitByHay = true;
+        runSpeed = 0;
+        GameObject hayMachine = GameObject.FindWithTag("Player");
 
-        Destroy(gameObject, gotHayDestroyDelay); // 3
+        if (hayMachine != null)
+        {
+            HayMachine machineScript = hayMachine.GetComponent<HayMachine>();
+
+            if (machineScript != null)
+            {
+                machineScript.IncreaseSpeed();
+            }
+        }
+
+        Destroy(gameObject, gotHayDestroyDelay);
         Instantiate(heartPrefab, transform.position + new Vector3(0, heartOffset, 0), Quaternion.identity);
-        TweenScale tweenScale = gameObject.AddComponent<TweenScale>(); ; // 1
-        tweenScale.targetScale = 0; // 2
-        tweenScale.timeToReachTarget = gotHayDestroyDelay; // 3
+        TweenScale tweenScale = gameObject.AddComponent<TweenScale>();
+        tweenScale.targetScale = 0;
+        tweenScale.timeToReachTarget = gotHayDestroyDelay;
         SoundManager.Instance.PlaySheepHitClip();
         GameStateManager.Instance.SavedSheep();
     }
